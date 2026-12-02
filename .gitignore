@@ -1,0 +1,24 @@
+# Environment and secrets (NEVER commit these)
+.env
+.env.local
+.env.*
+!.env.example
+
+# Wallets and keystores
+*wallet*.json
+*keystore*.json
+*.pem
+*.key
+
+# Runtime state and logs
+agent-run/
+out/
+*.log
+
+# Dependencies
+node_modules/
+sdk/node_modules/
+venv/
+.venv/
+__pycache__/
+*.pyc
