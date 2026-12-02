@@ -25,7 +25,7 @@ This starter kit gives you a clean, repeatable setup to generate one Ed25519 wal
 Requires Node.js 20+ and Python 3.10+.
 
 ```bash
-git clone https://github.com/<YOUR_GITHUB_USERNAME>/flop-agent-starter.git
+git clone https://github.com/kvzuobai/flop-agent-starter.git
 cd flop-agent-starter
 chmod +x setup.sh
 ./setup.sh
