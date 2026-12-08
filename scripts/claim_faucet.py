@@ -91,15 +91,17 @@ def main():
         code = None
         body = {"error": repr(e)}
 
-    ok = code is not None and code < 300 and body.get("success") is not False
-    is_final = (code is not None and code < 500 and code != 429) or body.get("reason") == "faucet_busy"
+    st_val = str(body.get("status") or "").lower()
+    is_queued = code == 202 or st_val in ("queued", "pending") or body.get("reason") == "already_queued"
+    ok = (not is_queued) and code is not None and code < 300 and body.get("success") is not False
+    is_final = (not is_queued) and ((code is not None and code < 500 and code != 429) or body.get("reason") == "faucet_busy")
     state.update(at=time.strftime("%Y-%m-%d %H:%M:%S"), http=code, resp=body, final=is_final)
 
     STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
     STATE_FILE.write_text(json.dumps(state, indent=2), encoding="utf-8")
 
-    print(json.dumps({"http": code, "address": address[:10] + "...", "nonce": nonce, "resp": body}, indent=2))
-    sys.exit(0 if ok else 1)
+    print(json.dumps({"http": code, "queued": is_queued, "address": address[:10] + "...", "nonce": nonce, "resp": body}, indent=2))
+    sys.exit(0 if (ok or is_queued) else 1)
 
 
 if __name__ == "__main__":

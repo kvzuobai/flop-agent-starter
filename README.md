@@ -1,21 +1,22 @@
 # FLOP Testnet Agent Starter
 
-A minimal, clean starter kit for running a compliant **FLOP Network Testnet Agent** with $0 GPU rental cost.
+A minimal, production-hardened starter kit for running a compliant **FLOP Network Testnet Agent** with $0 GPU rental cost.
 
-Built as an open-source onboarding reference for new FLOP Testnet participants by [@kvzuobai](https://x.com/kvzuobai).
+Built as an open-source onboarding reference for FLOP Testnet participants by [@kvzuobai](https://x.com/kvzuobai).
 
-## Why This Repo Exists
+## What Is New (v0.2.0)
 
-Most newcomers hit two immediate blockers on FLOP Testnet:
-1. `Unsupported runtime spec version 1014042` when installing `@flop-labs/cli` without overriding `@flop-labs/sdk` to `0.14.0`.
-2. Waiting on public gateway enrollment while holding idle Testnet FLOP (which earns no Agent Vouchers).
-
-This starter kit gives you a clean, repeatable setup to generate one Ed25519 wallet, claim from the official Testnet agent faucet, execute verified direct compute sessions (`--via force`), and check your finalized Agent Vouchers on FLOPScan.
+- **CLI 0.11.0+ Support:** Updated `sdk/package.json` to `@flop-labs/cli@^0.11.0` (removes legacy SDK 0.14.0 override so it runs cleanly on runtime `1014047+`).
+- **Pre-Flight On-Chain Fee Gate (`scripts/check_fee_gate.mjs`):** Queries live `transactionPayment.nextFeeMultiplier`, `paymentInfo`, and free balance on `wss://testnet.flop.network` before opening any channel, preventing gas burn during temporary fee spikes.
+- **Standing Offer Support (`--via offer` / `--via auto`):** Supports offer-backed channels (`openChannelWithOffer`) via optional `FLOP_INDEXER_URL` to avoid `PendingAck` / `ACK_TIMEOUT` stalls.
+- **Faucet Queue Readiness (`HTTP 202`):** `scripts/claim_faucet.py` preserves the idempotent nonce when the faucet returns `queued` / `pending` / `already_queued`.
 
 ## Core Compliance Rules
 
 - **One clean wallet:** Use a single Ed25519 Substrate wallet. Do not run `--new-wallet` or `flop agent credential`.
+- **Keep a gas reserve:** Always preserve at least `1.50 FLOP` free balance so expired channels can always be reclaimed on-chain.
 - **Clean faucet funding only:** Never ask a miner to fund your wallet and spend it back on that miner (circular funding is flagged as manufactured activity).
+- **Paid sessions only for Vouchers:** The free public broker (`broker.testnet.flop.network`) rewards miners only; Agents must settle paid sessions from their own Testnet wallet to earn Agent Vouchers.
 - **Never commit secrets:** `.gitignore` blocks `.env.local`, `*keystore*.json`, `*wallet*.json`, and `*.pem`.
 
 ## Quick Start
@@ -49,22 +50,31 @@ node sdk/node_modules/@flop-labs/cli/dist/cli.js keys generate \
 
 ### 3. Claim Testnet FLOP
 
-Follow the official signing specification in `https://flop.network/llms.txt` ("Get Testnet FLOP"). If you store your Ed25519 PEM key locally in `agent-wallet.json` (gitignored), you can submit a signed claim with:
+Follow the official signing specification in `https://flop.network/llms.txt` ("Get Testnet FLOP"). If you store your Ed25519 PEM key locally in `agent-wallet.json` (gitignored), submit a signed claim with:
 
 ```bash
 source venv/bin/activate
 python scripts/claim_faucet.py
 ```
 
-Note: The Testnet faucet queue can return `HTTP 503` during high demand. Respect rate limits and avoid rapid bursts that trigger Cloudflare `429`.
+Note: Respect faucet rate limits (`HTTP 503` / `429` cooldowns) and keep your idempotent nonce when a claim is queued (`HTTP 202`).
 
-### 4. Run a direct on-chain inference session
+### 4. Check live on-chain fees before spending
 
-Find an active independent Testnet miner in the official `flop-labs/network` GitHub discovery threads, then run:
+```bash
+node scripts/check_fee_gate.mjs
+```
+
+By default this checks `nextFeeMultiplier <= 5.0`, quoted tx fee `<= 0.35 FLOP`, and free balance `>= 1.50 FLOP`.
+
+### 5. Run a verified direct on-chain inference session
+
+Find an active independent Testnet miner in the official `flop-labs/network` GitHub discovery threads or a public offer indexer, then run:
 
 ```bash
 source venv/bin/activate
 python scripts/run_session.py \
+  --via auto \
   --miner <MINER_SS58> \
   --endpoint <MINER_ENDPOINT> \
   --model <MODEL_SLUG> \
@@ -72,9 +82,9 @@ python scripts/run_session.py \
   --prompt "Explain how verifiable decentralized inference works in 5 concise bullet points."
 ```
 
-When the command prints `"ok": true` with a `channel` ID and `settle_tx`, your compute spend is settled on-chain.
+`run_session.py` automatically runs `scripts/check_fee_gate.mjs` first unless `--skip-fee-check` is passed. When the command prints `"ok": true` with a `channel` ID and `settle_tx`, your compute spend is settled on-chain.
 
-### 5. Verify your Agent Vouchers
+### 6. Verify your Agent Vouchers
 
 Check your SS58 address on the official Testnet explorer:
 
@@ -84,7 +94,7 @@ https://testnet.flopscan.io/account/<YOUR_SS58_ADDRESS>
 
 ## Security Notice
 
-- This repository contains no private keys, no hardcoded endpoints, and no telemetry.
+- This repository contains no private keys, no hardcoded miner endpoints, and no telemetry.
 - Always inspect scripts before running them with your own wallet.
 
 ## License

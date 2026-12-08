@@ -34,6 +34,10 @@ def main():
     parser.add_argument("--max-flop", type=float, required=True, help="Escrow amount in FLOP")
     parser.add_argument("--max-tokens", type=int, default=256, help="Max completion tokens")
     parser.add_argument("--max-duration", type=int, default=1200, help="Channel max duration in seconds")
+    parser.add_argument("--via", choices=["auto", "offer", "force"], default="auto", help="Session open mode (default: auto)")
+    parser.add_argument("--indexer-url", default=os.environ.get("FLOP_INDEXER_URL", ""), help="Optional public offer indexer URL")
+    parser.add_argument("--rpc-timeout", type=int, default=30000, help="RPC timeout in milliseconds")
+    parser.add_argument("--skip-fee-check", action="store_true", help="Skip pre-flight on-chain fee gate")
     parser.add_argument("--prompt", required=True, help="Prompt text for the inference turn")
     parser.add_argument("--keystore", default="agent-keystore.json", help="Path to encrypted keystore JSON")
     args = parser.parse_args()
@@ -41,6 +45,11 @@ def main():
     cli_js = Path("sdk/node_modules/@flop-labs/cli/dist/cli.js").resolve()
     if not cli_js.exists():
         sys.exit("Error: local CLI not installed. Run ./setup.sh first.")
+
+    if not args.skip_fee_check and Path("scripts/check_fee_gate.mjs").exists():
+        gate = subprocess.run(["node", "scripts/check_fee_gate.mjs", args.keystore], text=True)
+        if gate.returncode != 0:
+            sys.exit("Aborted by pre-flight fee gate (high network fee multiplier or balance below gas reserve).")
 
     env_file = load_env()
     password = os.environ.get("FLOP_KEY_PASSWORD") or env_file.get("FLOP_KEY_PASSWORD")
@@ -50,10 +59,11 @@ def main():
     cmd = [
         "node", str(cli_js),
         "--network", "testnet",
+        "--rpc-timeout", str(args.rpc_timeout),
         "--keystore", args.keystore,
         "--password-env", "FLOP_KEY_PASSWORD",
         "session", "run",
-        "--via", "force",
+        "--via", args.via,
         "--max-duration", str(args.max_duration),
         "--max-flop", f"{args.max_flop:.4f}",
         "--miner", args.miner,
@@ -65,6 +75,8 @@ def main():
     ]
 
     run_env = {**os.environ, "FLOP_KEY_PASSWORD": password}
+    if args.indexer_url:
+        run_env["FLOP_INDEXER_URL"] = args.indexer_url
     proc = subprocess.run(cmd, env=run_env, text=True)
     sys.exit(proc.returncode)
 
