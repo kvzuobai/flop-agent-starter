@@ -32,7 +32,7 @@ def main():
     parser.add_argument("--endpoint", required=True, help="Miner session endpoint URL")
     parser.add_argument("--model", required=True, help="Model slug served by the miner")
     parser.add_argument("--max-flop", type=float, required=True, help="Escrow amount in FLOP")
-    parser.add_argument("--max-tokens", type=int, default=256, help="Max completion tokens")
+    parser.add_argument("--max-tokens", type=int, default=1024, help="Max completion tokens (default: 1024)")
     parser.add_argument("--max-duration", type=int, default=1200, help="Channel max duration in seconds")
     parser.add_argument("--via", choices=["auto", "offer", "force"], default="auto", help="Session open mode (default: auto)")
     parser.add_argument("--indexer-url", default=os.environ.get("FLOP_INDEXER_URL", ""), help="Optional public offer indexer URL")

@@ -71,7 +71,14 @@ async function main() {
   process.exit(safeToOpen ? 0 : 2);
 }
 
+const HARD_TIMEOUT_MS = parseInt(process.env.FLOP_FEE_CHECK_TIMEOUT_MS || '30000', 10);
+const hardTimer = setTimeout(() => {
+  console.log(JSON.stringify({ ok: false, safeToOpen: false, rpcUnknown: true, error: 'rpc_timeout' }));
+  process.exit(3);
+}, HARD_TIMEOUT_MS);
+hardTimer.unref?.();
+
 main().catch(err => {
-  console.log(JSON.stringify({ ok: false, safeToOpen: false, error: String(err) }));
+  console.log(JSON.stringify({ ok: false, safeToOpen: false, rpcUnknown: true, error: String(err) }));
   process.exit(1);
 });

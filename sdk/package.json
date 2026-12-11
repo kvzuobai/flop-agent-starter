@@ -2,6 +2,6 @@
   "name": "flop-agent-starter-sdk",
   "private": true,
   "dependencies": {
-    "@flop-labs/cli": "^0.11.0"
+    "@flop-labs/cli": "^0.12.1"
   }
 }
