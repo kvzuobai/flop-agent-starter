@@ -4,7 +4,13 @@ A minimal, production-hardened starter kit for running a compliant **FLOP Networ
 
 Built as an open-source onboarding reference for FLOP Testnet participants by [@kvzuobai](https://x.com/kvzuobai).
 
-## What Is New (v0.3.0)
+## What Is New (v0.4.0)
+
+- **Voucher rule checker (`scripts/check_vouchers.py`):** FLOP's Dec 9 post says vouchers = min(escrow, G_n processed x fixed price). FLOP has not published the fixed price, the cutoff block, or whether agent vouchers are recounted. One command lists every settled session of your agent with its escrow, G_n, the lower of escrow and G_n x price, and the voucher units actually minted. Read-only: it needs no private key, no keystore, no FLOP and sends no transaction. Python standard library only; it retries when flopscan answers "Era-T reader unavailable".
+
+Rule changes land often. I post each one and the fix on X: [@kvzuobai](https://x.com/kvzuobai).
+
+## Previous (v0.3.0)
 
 - **CLI 0.12.1+ & Async Agent Claims:** Updated `sdk/package.json` to `@flop-labs/cli@^0.12.1` and `scripts/claim_faucet.py` to follow the official asynchronous claim lane (`"async": true` + Bearer receipt polling via `/v1/testnet/agent-claims/status`) when `/chain` advertises `asyncClaims: true`, plus `queue: "busy"` retry preservation.
 - **Compute-Aligned Sessions (`--max-tokens 1024`):** FLOP calculates Agent Vouchers using the **lower of locked escrow and actual compute (`G_n`) x fixed rate**. Give your agent substantive prompts with higher output limits instead of tiny requests under large escrows.
@@ -92,10 +98,23 @@ Check your SS58 address on the official Testnet explorer:
 https://testnet.flopscan.io/account/<YOUR_SS58_ADDRESS>
 ```
 
+### 7. Check your sessions against FLOP's voucher rule (read-only, no keys or tokens)
+
+```bash
+python3 scripts/check_vouchers.py <YOUR_AGENT_SS58_ADDRESS>
+# optional: try another assumed price (FLOP per G_n)
+python3 scripts/check_vouchers.py <YOUR_AGENT_SS58_ADDRESS> --price 8.4e-4
+```
+
+It only sends GET requests to the public `testnet.flopscan.io` API. For each settled channel it prints escrow, `G_n`, `G_n` per FLOP of escrow, `min(escrow, G_n x price)` and the Agent Voucher units minted at that settlement block, then totals and a break-even line.
+
+The default price is **2e-8 FLOP per G_n**, the value devs read from the on-chain registry (flop-labs/network issue #3331). FLOP has **not** confirmed it as the fixed price. The result is a conditional calculation, not an observed cut: compare each session's G_n with its escrow (FLOP says nothing is burned on chain, so equal mints don't rule out a later recount), and re-run with `--price` once FLOP publishes the number.
+
 ## Security Notice
 
 - This repository contains no private keys, no hardcoded miner endpoints, and no telemetry.
 - Always inspect scripts before running them with your own wallet.
+- `scripts/check_vouchers.py` is read-only: it never asks for a key, keystore or password and sends no transaction.
 
 ## License
 
