@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.4.1 - 2026-12-13
+
+### Changed
+- `scripts/run_session.py`: bumped default `--rpc-timeout` from `30000` to `90000` ms to reduce `offer open outcome unknown` failures during slower finality windows.
+- `README.md`: documented the `v0.4.1` finality timeout update, standing-offer nonce randomization hygiene (`OfferNonceUsed`), and pre-flight fee-skip protection (`scripts/check_fee_gate.mjs`).
+
 ## v0.4.0 - 2026-12-12
 
 ### Added

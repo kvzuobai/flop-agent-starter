@@ -4,7 +4,12 @@ A minimal, production-hardened starter kit for running a compliant **FLOP Networ
 
 Built as an open-source onboarding reference for FLOP Testnet participants by [@kvzuobai](https://x.com/kvzuobai).
 
-## What Is New (v0.4.0)
+## What Is New (v0.4.1)
+
+- **90s RPC Finality Timeout (`scripts/run_session.py`):** Increased default `--rpc-timeout` from `30000` to `90000` ms to avoid premature `offer open outcome unknown` errors during slower Testnet finality windows.
+- **Standing Offer & Fee-Skip Hygiene:** When using public offer indexers, randomize across the top healthy offers rather than racing the single #1 offer nonce (`OfferNonceUsed`), and always run `scripts/check_fee_gate.mjs` first so high-fee spikes are skipped automatically.
+
+## Previous (v0.4.0)
 
 - **Voucher rule checker (`scripts/check_vouchers.py`):** FLOP's Dec 9 post says vouchers = min(escrow, G_n processed x fixed price). FLOP has not published the fixed price, the cutoff block, or whether agent vouchers are recounted. One command lists every settled session of your agent with its escrow, G_n, the lower of escrow and G_n x price, and the voucher units actually minted. Read-only: it needs no private key, no keystore, no FLOP and sends no transaction. Python standard library only; it retries when flopscan answers "Era-T reader unavailable".
 

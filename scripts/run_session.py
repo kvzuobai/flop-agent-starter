@@ -36,7 +36,7 @@ def main():
     parser.add_argument("--max-duration", type=int, default=1200, help="Channel max duration in seconds")
     parser.add_argument("--via", choices=["auto", "offer", "force"], default="auto", help="Session open mode (default: auto)")
     parser.add_argument("--indexer-url", default=os.environ.get("FLOP_INDEXER_URL", ""), help="Optional public offer indexer URL")
-    parser.add_argument("--rpc-timeout", type=int, default=30000, help="RPC timeout in milliseconds")
+    parser.add_argument("--rpc-timeout", type=int, default=90000, help="RPC timeout in milliseconds (default: 90000 for finality safety)")
     parser.add_argument("--skip-fee-check", action="store_true", help="Skip pre-flight on-chain fee gate")
     parser.add_argument("--prompt", required=True, help="Prompt text for the inference turn")
     parser.add_argument("--keystore", default="agent-keystore.json", help="Path to encrypted keystore JSON")
