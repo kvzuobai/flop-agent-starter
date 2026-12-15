@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.5.0 - 2026-12-15
+
+### Added
+- `scripts/monitor.py`: zero-dependency, read-only Personal Terminal Dashboard (Python 3.10+ stdlib only) displaying 5 live sections in one terminal view (`--watch N`, `--once`, `--json`, `--no-color`):
+  1. Wallet balance (free, reserved, spendable) and live on-chain Liquid Agent Vouchers (`assets.account`, unaffected by FLOPScan 503).
+  2. Chain finality freshness (`head`, `finalized`, lag in blocks/seconds) and live fee gate verdict (`SAFE TO OPEN` / `BLOCKED`).
+  3. Public Testnet Faucet service health (`status`, hot wallet balance, 24h refill pool remaining, queue, and redacted local `claim.json` status).
+  4. Live FLOPMesh standing offer counts by model and optional local miner cooldown tracking (`miner_health.json`).
+  5. Today's local session ledger (`daily_ledger.csv` / `spend_log.csv`) and automatic risk alerts.
+
+### Changed
+- `scripts/check_fee_gate.mjs`: accepts either a keystore JSON path or a public SS58 address directly (read-only); adds finalized head lag/age checks (`<= 20` blocks, `<= 45s`) and on-chain `agentVouchers` readout; tightens default `FLOP_MAX_TX_FEE` from `0.35` to `0.10` FLOP and verifies `balance >= escrow + open_fee + timeout_fee + 1.50 FLOP` reserve.
+- `README.md`: documented `v0.5.0`, Personal Terminal Monitor usage, and updated fee gate defaults.
+
 ## v0.4.1 - 2026-12-13
 
 ### Changed

@@ -4,7 +4,12 @@ A minimal, production-hardened starter kit for running a compliant **FLOP Networ
 
 Built as an open-source onboarding reference for FLOP Testnet participants by [@kvzuobai](https://x.com/kvzuobai).
 
-## What Is New (v0.4.1)
+## What Is New (v0.5.0)
+
+- **Personal Terminal Monitor (`scripts/monitor.py`):** A zero-dependency, read-only terminal dashboard (Python 3.10+ stdlib only) that displays live wallet balance, on-chain Liquid Agent Vouchers, chain finality lag, real-time fee gate status, public Testnet Faucet limits (`faucet.flop.network/limits`), live FLOPMesh standing offers, and local daily ledger/risk alerts in one screen (`--watch 15`, `--once`, or `--json`). Stays accurate even when FLOPScan returns `503 Era-T reader unavailable`.
+- **Stricter Balance-First Fee Gate (`scripts/check_fee_gate.mjs`):** Now accepts either a keystore path or a public SS58 address (read-only), reads finalized head lag/age and on-chain Agent Vouchers (`assets.account`), tightens the default open-fee ceiling to `<= 0.10 FLOP` (`<= 5.0x`), and enforces `balance >= escrow + open_fee + timeout_fee + 1.50 FLOP` before opening.
+
+## Previous (v0.4.1)
 
 - **90s RPC Finality Timeout (`scripts/run_session.py`):** Increased default `--rpc-timeout` from `30000` to `90000` ms to avoid premature `offer open outcome unknown` errors during slower Testnet finality windows.
 - **Standing Offer & Fee-Skip Hygiene:** When using public offer indexers, randomize across the top healthy offers rather than racing the single #1 offer nonce (`OfferNonceUsed`), and always run `scripts/check_fee_gate.mjs` first so high-fee spikes are skipped automatically.
@@ -73,9 +78,23 @@ When `/chain` reports `asyncClaims: true`, `claim_faucet.py` reserves your claim
 
 ```bash
 node scripts/check_fee_gate.mjs
+# or read-only with any public SS58 address:
+node scripts/check_fee_gate.mjs <YOUR_SS58_ADDRESS>
 ```
 
-By default this checks `nextFeeMultiplier <= 5.0`, quoted tx fee `<= 0.35 FLOP`, and free balance `>= 1.50 FLOP`.
+By default this checks `nextFeeMultiplier <= 5.0`, quoted tx fee `<= 0.10 FLOP`, finalized head lag `<= 20` blocks (`<= 45s`), and `free_balance >= escrow + open_fee + timeout_fee + 1.50 FLOP` reserve.
+
+### 4b. Watch everything live in your Personal Terminal Monitor (read-only)
+
+```bash
+python3 scripts/monitor.py <YOUR_SS58_ADDRESS>
+# continuous refresh every 15 seconds (htop-style):
+python3 scripts/monitor.py <YOUR_SS58_ADDRESS> --watch 15
+# machine-readable JSON snapshot:
+python3 scripts/monitor.py <YOUR_SS58_ADDRESS> --json
+```
+
+Reads live on-chain balance, Agent Vouchers, fee multiplier, finality lag, Testnet Faucet pool limits, live standing offers, and optional local ledger/health files (`agent-run/daily_ledger.csv`, `agent-run/claim.json`, `agent-run/miner_health.json`) with zero external Python packages.
 
 ### 5. Run a verified direct on-chain inference session
 
@@ -119,7 +138,7 @@ The default price is **2e-8 FLOP per G_n**, the value devs read from the on-chai
 
 - This repository contains no private keys, no hardcoded miner endpoints, and no telemetry.
 - Always inspect scripts before running them with your own wallet.
-- `scripts/check_vouchers.py` is read-only: it never asks for a key, keystore or password and sends no transaction.
+- `scripts/check_vouchers.py` and `scripts/monitor.py` are read-only: they never ask for a private key, keystore password, or send any transaction.
 
 ## License
 

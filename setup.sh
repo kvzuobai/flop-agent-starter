@@ -13,7 +13,7 @@ if ! command -v python3 &> /dev/null; then
   exit 1
 fi
 
-echo "1. Installing @flop-labs/cli@0.10.4 with @flop-labs/sdk@0.14.0 override..."
+echo "1. Installing @flop-labs/cli (^0.12.1)..."
 (cd sdk && npm install)
 
 echo "2. Setting up Python virtual environment..."
