@@ -4,7 +4,17 @@ A minimal, production-hardened starter kit for running a compliant **FLOP Networ
 
 Built as an open-source onboarding reference for FLOP Testnet participants by [@kvzuobai](https://x.com/kvzuobai).
 
-## What Is New (v0.5.0)
+## What Is New (v0.6.1)
+
+- **2-Minute Post-Open Capacity Check (`SKILL.md` Step 6):** Read-only FLOPScan verification ~2 minutes after opening an unsettled channel. If `capGflopsPerSec` is still `0`, log `LOWCAP`, put that miner on 120-minute cooldown, and hold all new opens until the channel closes.
+
+## Previous (v0.6.0)
+
+- **AI Agent Operator Rules & Skill (`AGENTS.md` + `.agents/skills/flop-session-operator/`):** Ready-to-use operator rules and step-by-step skill for AI coding agents that read `AGENTS.md`. Enforces single-spender discipline, 6-gate preflight checks, secret hygiene, and automatic daily self-review without modifying any engine scripts.
+- **Read-Only Miner Capacity Screener (`rank_miners.py`):** Zero-dependency Python 3.10+ script (`.agents/skills/flop-session-operator/scripts/rank_miners.py`) that ranks active FLOPMesh/mailbox miners by 24h on-chain settle rate for channels reserving `>= 1000 G_n/s` and optionally runs the official read-only CLI `miner capacity-rate show` check (`--capacity`) before opening a channel.
+- **Policy Template (`policy.env.example`):** Copy `.agents/skills/flop-session-operator/references/policy.env.example` to `agent-run/policy.env` (gitignored) to configure `FLOP_AGENT_ADDRESS`, fee caps, `MAX_FEE_RATIO`, `LOW_CAP_GN`, and `DAILY_FEE_BUDGET` without editing any scripts.
+
+## Previous (v0.5.0)
 
 - **Personal Terminal Monitor (`scripts/monitor.py`):** A zero-dependency, read-only terminal dashboard (Python 3.10+ stdlib only) that displays live wallet balance, on-chain Agent Vouchers, chain finality lag, real-time fee gate status, public Testnet Faucet limits (`faucet.flop.network/limits`), live FLOPMesh standing offers, and local daily ledger/risk alerts in one screen (single snapshot by default, `--watch 15`, or `--json`). Stays accurate even when FLOPScan returns `503 Era-T reader unavailable`.
 - **Stricter Balance-First Fee Gate (`scripts/check_fee_gate.mjs`):** Now accepts either a keystore path or a public SS58 address (read-only), reads finalized head lag/age and on-chain Agent Vouchers (`assets.account`), tightens the default open-fee ceiling to `<= 0.10 FLOP` (`<= 5.0x`), and enforces `balance >= escrow + open_fee + timeout_fee + 1.50 FLOP` before opening.
@@ -95,6 +105,14 @@ python3 scripts/monitor.py <YOUR_SS58_ADDRESS> --json
 ```
 
 Reads live on-chain balance, Agent Vouchers, fee multiplier, finality lag, Testnet Faucet pool limits, live standing offers, and optional local ledger/health files (`agent-run/daily_ledger.csv`, `agent-run/claim.json`, `agent-run/miner_health.json`) with zero external Python packages.
+
+### 4c. Screen miners by 24h settle rate and live capacity (read-only)
+
+```bash
+python3 .agents/skills/flop-session-operator/scripts/rank_miners.py --capacity --top 10
+```
+
+Read-only (HTTP GET requests + optional read-only CLI `miner capacity-rate show`). Never reads keys, never signs, and never sends transactions.
 
 ### 5. Run a verified direct on-chain inference session
 

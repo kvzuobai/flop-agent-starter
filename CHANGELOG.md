@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.6.1 - 2026-12-15
+
+### Changed
+- `.agents/skills/flop-session-operator/SKILL.md`: added the 2-minute post-open read-only FLOPScan `capGflopsPerSec` check in Step 6 (if an open channel still reports `capGflopsPerSec == 0` 2 minutes after open, put that miner on 120-minute cooldown and hold all new opens until the channel closes).
+
+### Unchanged
+- All engine scripts (`scripts/`, `setup.sh`, `sdk/`) and `AGENTS.md` are untouched.
+
+## v0.6.0 - 2026-12-15
+
+### Added
+- `AGENTS.md`: always-on FLOP Testnet agent operator rules for AI coding assistants (never modify engine scripts, never leak keys/receipts, single spender per wallet, 6-gate preflight before every paid session, hard safety limits, and stop-and-report rules).
+- `.agents/skills/flop-session-operator/`: complete agent operator skill bundle:
+  - `SKILL.md`: step-by-step operating loop covering preflight checks, pre-open capacity screening, escrow sizing (`MAX_FEE_RATIO`), session execution, on-chain reconciliation, faucet nonce rules, daily ledger logging, and daily self-review.
+  - `scripts/rank_miners.py`: read-only Python 3.10+ stdlib miner ranker that combines FLOPMesh offers, official mailbox reliability stats, FLOPScan 24h channel settle rates (filtering low-cap reservations `< 1000 G_n/s`), and optional read-only CLI capacity-rate checks (`--capacity`).
+  - `references/policy.env.example`: owner-configurable policy template for fee caps, escrow caps, capacity thresholds, cooldowns, and daily fee budgets (copied to gitignored `agent-run/policy.env`).
+
+### Changed
+- `README.md`: documented `v0.6.0`, the `AGENTS.md` + `flop-session-operator` skill bundle, and `rank_miners.py` read-only capacity screening usage.
+
+### Unchanged
+- `scripts/claim_faucet.py`, `scripts/run_session.py`, `scripts/check_fee_gate.mjs`, `scripts/monitor.py`, `scripts/check_vouchers.py`, `setup.sh`, and `sdk/` are untouched.
+
 ## v0.5.0 - 2026-12-15
 
 ### Added
