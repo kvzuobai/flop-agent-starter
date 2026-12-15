@@ -129,7 +129,7 @@ def main():
     if is_final:
         state.pop("receipt", None)
 
-    state.update(at=time.strftime("%Y-%m-%d %H:%M:%S"), http=code, resp=_redact(body), final=is_final)
+    state.update(at=time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()), http=code, resp=_redact(body), final=is_final)
     STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
     STATE_FILE.write_text(json.dumps(state, indent=2), encoding="utf-8")
     try:
