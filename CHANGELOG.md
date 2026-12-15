@@ -3,8 +3,8 @@
 ## v0.5.0 - 2026-12-15
 
 ### Added
-- `scripts/monitor.py`: zero-dependency, read-only Personal Terminal Dashboard (Python 3.10+ stdlib only) displaying 5 live sections in one terminal view (`--watch N`, `--once`, `--json`, `--no-color`):
-  1. Wallet balance (free, reserved, spendable) and live on-chain Liquid Agent Vouchers (`assets.account`, unaffected by FLOPScan 503).
+- `scripts/monitor.py`: zero-dependency, read-only Personal Terminal Dashboard (Python 3.10+ stdlib only) displaying 5 live sections in one terminal view (single snapshot by default, `--watch N`, `--json`, `--no-color`):
+  1. Wallet balance (free, reserved, spendable) and live on-chain Agent Vouchers (`assets.account`, unaffected by FLOPScan 503).
   2. Chain finality freshness (`head`, `finalized`, lag in blocks/seconds) and live fee gate verdict (`SAFE TO OPEN` / `BLOCKED`).
   3. Public Testnet Faucet service health (`status`, hot wallet balance, 24h refill pool remaining, queue, and redacted local `claim.json` status).
   4. Live FLOPMesh standing offer counts by model and optional local miner cooldown tracking (`miner_health.json`).

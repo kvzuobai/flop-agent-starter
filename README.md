@@ -6,7 +6,7 @@ Built as an open-source onboarding reference for FLOP Testnet participants by [@
 
 ## What Is New (v0.5.0)
 
-- **Personal Terminal Monitor (`scripts/monitor.py`):** A zero-dependency, read-only terminal dashboard (Python 3.10+ stdlib only) that displays live wallet balance, on-chain Liquid Agent Vouchers, chain finality lag, real-time fee gate status, public Testnet Faucet limits (`faucet.flop.network/limits`), live FLOPMesh standing offers, and local daily ledger/risk alerts in one screen (`--watch 15`, `--once`, or `--json`). Stays accurate even when FLOPScan returns `503 Era-T reader unavailable`.
+- **Personal Terminal Monitor (`scripts/monitor.py`):** A zero-dependency, read-only terminal dashboard (Python 3.10+ stdlib only) that displays live wallet balance, on-chain Agent Vouchers, chain finality lag, real-time fee gate status, public Testnet Faucet limits (`faucet.flop.network/limits`), live FLOPMesh standing offers, and local daily ledger/risk alerts in one screen (single snapshot by default, `--watch 15`, or `--json`). Stays accurate even when FLOPScan returns `503 Era-T reader unavailable`.
 - **Stricter Balance-First Fee Gate (`scripts/check_fee_gate.mjs`):** Now accepts either a keystore path or a public SS58 address (read-only), reads finalized head lag/age and on-chain Agent Vouchers (`assets.account`), tightens the default open-fee ceiling to `<= 0.10 FLOP` (`<= 5.0x`), and enforces `balance >= escrow + open_fee + timeout_fee + 1.50 FLOP` before opening.
 
 ## Previous (v0.4.1)

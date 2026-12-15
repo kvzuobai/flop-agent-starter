@@ -415,7 +415,7 @@ def fmt_num(val):
 
 
 def render_dashboard(snap, c, full_address=False, watch_sec=0):
-    W = 78
+    W = 96
     bar = "=" * W
     sub = "-" * W
     lines = []
@@ -550,7 +550,7 @@ def render_dashboard(snap, c, full_address=False, watch_sec=0):
                     ev_str = c.dim(ev_str)
                 bal_s = f"{float(row['balance']):6.2f}" if row["balance"] else "     -"
                 lines.append(
-                    f"               {row['ts']:<19} {ev_str} {row['escrow']:6.2f}  {row['fee']:6.4f}  {bal_s}  {row['note'][:24]}"
+                    f"               {row['ts']:<19} {ev_str} {row['escrow']:6.2f}  {row['fee']:6.4f}  {bal_s}  {row['note'][:42]}"
                 )
     else:
         lines.append(c.dim("   Ledger    : No local ledger found (expected agent-run/daily_ledger.csv)"))
