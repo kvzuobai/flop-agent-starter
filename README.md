@@ -92,7 +92,7 @@ node scripts/check_fee_gate.mjs
 node scripts/check_fee_gate.mjs <YOUR_SS58_ADDRESS>
 ```
 
-By default this checks `nextFeeMultiplier <= 5.0`, quoted tx fee `<= 0.10 FLOP`, finalized head lag `<= 20` blocks (`<= 45s`), and `free_balance >= escrow + open_fee + timeout_fee + 1.50 FLOP` reserve.
+By default `scripts/check_fee_gate.mjs` checks a conservative `nextFeeMultiplier <= 5.0` and quoted tx fee `<= 0.10 FLOP` (with finalized head lag `<= 20` blocks / `<= 45s` and `free_balance >= escrow + open_fee + timeout_fee + 1.50 FLOP` reserve). Override these thresholds via env vars (`FLOP_MAX_FEE_MULT`, `FLOP_MAX_TX_FEE`, as in `policy.env.example` which sets `FLOP_MAX_FEE_MULT=50`). FLOP's own clients refuse opens above `50x` by default; to check what recent openings actually paid on-chain, see the read-only `cost.mjs` in FLOP's broker guide: https://github.com/flop-labs/network/blob/main/networks/testnet-broker.md#check-the-live-cost
 
 ### 4b. Watch everything live in your Personal Terminal Monitor (read-only)
 
