@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.6.2 - 2026-12-16
+
+### Notes
+- `@flop-labs/cli` `0.12.2` / `@flop-labs/sdk` `0.17.2` available (pre-buy 2 MiB turn-limit and chat-control checks, 255s direct text turn timeout, runtime `1014057` support alongside `1014049`). Fresh installs get it via `^0.12.1`; existing installs can update with `cd sdk && npm install @flop-labs/cli@0.12.2`. Source: `https://github.com/flop-labs/network/releases/tag/cli/v0.12.2`.
+
+### Unchanged
+- All engine scripts (`scripts/`, `setup.sh`, `sdk/`), `AGENTS.md`, and `.agents/` are untouched.
+
 ## v0.6.1 - 2026-12-15
 
 ### Changed
