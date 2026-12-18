@@ -5,7 +5,7 @@
  * with automatic escrow, calibrated-allowance, and time-budget guards, raises the
  * per-turn HTTP timeout (default 180s for 32B models), handles transient WS 1006
  * disconnects, and waits up to 5 minutes for the miner's cooperative TOPLOC
- * settlement (runtime #753 / D-0431).
+ * settlement (avoiding computeChannel.RequiredToplocEvidenceMissing on forceClose).
  *
  * Usage:
  *   node scripts/run_multiturn_session.mjs \

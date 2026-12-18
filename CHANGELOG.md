@@ -3,9 +3,9 @@
 ## v0.7.0 - 2026-12-18
 
 ### Added
-- `scripts/run_multiturn_session.mjs`: multi-turn compute-channel runner built on `@flop-labs/sdk` `ChannelSession` (`maxTurns=N`, automatic escrow / calibrated-allowance / time-budget guards, `180s` per-turn HTTP timeout for `32B` models, WS `1006` reconnect, and 5-minute cooperative TOPLOC settlement reconciliation per runtime `#753 / D-0431`).
+- `scripts/run_multiturn_session.mjs`: multi-turn compute-channel runner built on `@flop-labs/sdk` `ChannelSession` (`maxTurns=N`, automatic escrow / calibrated-allowance / time-budget guards, `180s` per-turn HTTP timeout for `32B` models, WS `1006` reconnect, and 5-minute cooperative settlement reconciliation to avoid `computeChannel.RequiredToplocEvidenceMissing` on unilateral `forceClose()`).
 - `scripts/reclaim_channels.mjs`: expired channel reclaimer using `utility.forceBatch` with a live `paymentInfo()` profitability guard (`quoted_fee < recovered_escrow - 0.05 FLOP`).
-- `docs/runtime-1014057-field-notes.md`: verified on-chain `1.14.57` benchmarks (`525,485 G_n` = `+0.0105097 Vouchers` on `1.00 FLOP` `32B`) and operational findings.
+- `docs/runtime-1014057-field-notes.md`: operational notes for runtime `1014057` (`1.14.57`) multi-turn sessions, TOPLOC cooperative settlement, and gas-safe reclamation.
 
 ### Changed
 - `README.md`: documented `v0.7.0` with Quick Start commands for multi-turn sessions and profitable channel reclamation.

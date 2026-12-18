@@ -6,9 +6,9 @@ Built as an open-source onboarding reference for FLOP Testnet participants by [@
 
 ## What Is New (v0.7.0)
 
-- **Multi-Turn Channel Runner (`scripts/run_multiturn_session.mjs`):** Opens one channel with `maxTurns=N` via `@flop-labs/sdk` `ChannelSession` to accumulate `aggregateGn` across multiple turns under runtime `1014057` (`G_n * 2e-8` voucher formula). Includes automatic escrow, calibrated-allowance (`cap * maxDuration`), and time-budget guards, raises `HttpSessionTransport.turnTimeoutMs` to `180s` (default `60s` is tight for `32B` models), auto-reconnects on WS `1006` drops, and waits up to 5 minutes for cooperative TOPLOC settlement (`#753 / D-0431`) instead of submitting a failing unilateral `forceClose()`.
+- **Multi-Turn Channel Runner (`scripts/run_multiturn_session.mjs`):** Opens one channel with `maxTurns=N` via `@flop-labs/sdk` `ChannelSession` to accumulate `aggregateGn` across multiple turns under runtime `1014057`. Includes automatic escrow, calibrated-allowance (`cap * maxDuration`), and time-budget guards, raises `HttpSessionTransport.turnTimeoutMs` to `180s` (default `60s` can abort slow `32B` turns), auto-reconnects on WS `1006` drops, and polls FLOPScan up to 5 minutes for cooperative settlement instead of submitting a unilateral `forceClose()` that fails with `computeChannel.RequiredToplocEvidenceMissing`.
 - **Profitable Channel Reclaimer (`scripts/reclaim_channels.mjs`):** Quotes exact batch gas via `paymentInfo()` before submitting `utility.forceBatch` and skips reclaiming whenever `quoted_fee >= recovered_escrow - 0.05 FLOP`, preventing net-negative gas loss during high-fee spikes.
-- **Runtime 1014057 Field Notes (`docs/runtime-1014057-field-notes.md`):** On-chain proof (`525,485 G_n` = `+0.0105097 Agent Vouchers` on `1.00 FLOP` `qwen/qwen3-32b-fp8`) and operational lessons for 24/7 autonomous agents.
+- **Runtime 1014057 Field Notes (`docs/runtime-1014057-field-notes.md`):** Operational notes on compute-weighted voucher sessions, per-turn HTTP timeouts, cooperative TOPLOC settlement, and gas-safe channel reclamation.
 
 ## Previous (v0.6.1)
 
@@ -140,7 +140,7 @@ python scripts/run_session.py \
 
 ### 5b. Run a Multi-Turn session in one channel (maximize `G_n` per FLOP)
 
-Under runtime `1014057` (`1.14.57`), Agent Vouchers mint from verified compute (`aggregateGn * 2e-8`) rather than raw escrow size. Use `scripts/run_multiturn_session.mjs` to pack multiple real analytical turns into one channel:
+Under runtime `1014057` (`1.14.57`), Agent Vouchers are weighted by verified inference compute (`aggregateGn`) and capped by settled payment rather than raw escrow size. Use `scripts/run_multiturn_session.mjs` to run multiple real analytical turns inside one channel:
 
 ```bash
 node scripts/run_multiturn_session.mjs \
