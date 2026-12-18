@@ -4,7 +4,13 @@ A minimal, production-hardened starter kit for running a compliant **FLOP Networ
 
 Built as an open-source onboarding reference for FLOP Testnet participants by [@kvzuobai](https://x.com/kvzuobai).
 
-## What Is New (v0.6.1)
+## What Is New (v0.7.0)
+
+- **Multi-Turn Channel Runner (`scripts/run_multiturn_session.mjs`):** Opens one channel with `maxTurns=N` via `@flop-labs/sdk` `ChannelSession` to accumulate `aggregateGn` across multiple turns under runtime `1014057` (`G_n * 2e-8` voucher formula). Includes automatic escrow, calibrated-allowance (`cap * maxDuration`), and time-budget guards, raises `HttpSessionTransport.turnTimeoutMs` to `180s` (default `60s` is tight for `32B` models), auto-reconnects on WS `1006` drops, and waits up to 5 minutes for cooperative TOPLOC settlement (`#753 / D-0431`) instead of submitting a failing unilateral `forceClose()`.
+- **Profitable Channel Reclaimer (`scripts/reclaim_channels.mjs`):** Quotes exact batch gas via `paymentInfo()` before submitting `utility.forceBatch` and skips reclaiming whenever `quoted_fee >= recovered_escrow - 0.05 FLOP`, preventing net-negative gas loss during high-fee spikes.
+- **Runtime 1014057 Field Notes (`docs/runtime-1014057-field-notes.md`):** On-chain proof (`525,485 G_n` = `+0.0105097 Agent Vouchers` on `1.00 FLOP` `qwen/qwen3-32b-fp8`) and operational lessons for 24/7 autonomous agents.
+
+## Previous (v0.6.1)
 
 - **2-Minute Post-Open Capacity Check (`SKILL.md` Step 6):** Read-only FLOPScan verification ~2 minutes after opening an unsettled channel. If `capGflopsPerSec` is still `0`, log `LOWCAP`, put that miner on 120-minute cooldown, and hold all new opens until the channel closes.
 
@@ -131,6 +137,31 @@ python scripts/run_session.py \
 ```
 
 `run_session.py` automatically runs `scripts/check_fee_gate.mjs` first unless `--skip-fee-check` is passed. When the command prints `"ok": true` with a `channel` ID and `settle_tx`, your compute spend is settled on-chain.
+
+### 5b. Run a Multi-Turn session in one channel (maximize `G_n` per FLOP)
+
+Under runtime `1014057` (`1.14.57`), Agent Vouchers mint from verified compute (`aggregateGn * 2e-8`) rather than raw escrow size. Use `scripts/run_multiturn_session.mjs` to pack multiple real analytical turns into one channel:
+
+```bash
+node scripts/run_multiturn_session.mjs \
+  --via force \
+  --miner <MINER_SS58> \
+  --endpoint <MINER_ENDPOINT> \
+  --model qwen/qwen3-32b-fp8 \
+  --max-flop 1.00 \
+  --turns 3 \
+  --max-tokens 256 \
+  --turn-timeout-ms 180000 \
+  --prompt "Your real analytical workload prompt..."
+```
+
+To safely reclaim expired channels only when `recovered_escrow > quoted_fee + 0.05 FLOP`:
+
+```bash
+node scripts/reclaim_channels.mjs
+```
+
+See [docs/runtime-1014057-field-notes.md](docs/runtime-1014057-field-notes.md) for full on-chain benchmarks and TOPLOC settlement notes.
 
 ### 6. Verify your Agent Vouchers
 
