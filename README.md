@@ -4,7 +4,11 @@ A minimal, production-hardened starter kit for running a compliant **FLOP Networ
 
 Built as an open-source onboarding reference for FLOP Testnet participants by [@kvzuobai](https://x.com/kvzuobai).
 
-## What Is New (v0.7.0)
+## What Is New (v0.7.1 Hotfix)
+
+- **Critical Reclaim Fix (`scripts/reclaim_channels.mjs`):** Enforces a strict on-chain state whitelist (`isPendingAck` / `isOpen`) so channels in `Settling` or `Disputed` state are never passed to `computeChannel.timeout()` (which reverts on-chain and burns gas). Tightens the fee guard to require both `quoted_fee <= 0.25 FLOP` and `quoted_fee < 25%` of recovered escrow.
+
+## Previous (v0.7.0)
 
 - **Multi-Turn Channel Runner (`scripts/run_multiturn_session.mjs`):** Opens one channel with `maxTurns=N` via `@flop-labs/sdk` `ChannelSession` to accumulate `aggregateGn` across multiple turns under runtime `1014057`. Includes automatic escrow, calibrated-allowance (`cap * maxDuration`), and time-budget guards, raises `HttpSessionTransport.turnTimeoutMs` to `180s` (default `60s` can abort slow `32B` turns), auto-reconnects on WS `1006` drops, and polls FLOPScan up to 5 minutes for cooperative settlement instead of submitting a unilateral `forceClose()` that fails with `computeChannel.RequiredToplocEvidenceMissing`.
 - **Profitable Channel Reclaimer (`scripts/reclaim_channels.mjs`):** Quotes exact batch gas via `paymentInfo()` before submitting `utility.forceBatch` and skips reclaiming whenever `quoted_fee >= recovered_escrow - 0.05 FLOP`, preventing net-negative gas loss during high-fee spikes.
@@ -155,7 +159,7 @@ node scripts/run_multiturn_session.mjs \
   --prompt "Your real analytical workload prompt..."
 ```
 
-To safely reclaim expired channels only when `recovered_escrow > quoted_fee + 0.05 FLOP`:
+To safely reclaim expired `PendingAck` / `Open` channels at finalized head only when `est_fee <= 0.25 FLOP` (with 1.15x margin) and `est_fee < 25%` of recovered escrow:
 
 ```bash
 node scripts/reclaim_channels.mjs

@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.7.1 - 2026-12-18 (Critical Hotfix)
+
+### Fixed
+- `scripts/reclaim_channels.mjs`: replaced loose `!stStr.includes('closed')` check with a strict finalized-head enum whitelist (`state.type === 'PendingAck'` / `'Open'`). Previously, channels in `Settling` or `Disputed` state were misclassified as expired `Open` channels and repeatedly submitted to `computeChannel.timeout()`, reverting on-chain and burning gas.
+- `scripts/reclaim_channels.mjs`: replaced fire-and-forget `signAndSend()` with block-inclusion verification (`isInBlock` / `isFinalized`) inspecting `dispatchError` and `TimedOutRefunded` / `ForceOpenExpired` / `ItemFailed` events; switched expiry math to raw `BigInt` (eliminating `toHuman()` / `NaN` bypasses) and skips `PendingAck` if `ackWindow` is unavailable on-chain.
+- `scripts/reclaim_channels.mjs`: tightened gas guard with a `1.15x` safety margin requiring both `est_fee <= 0.25 FLOP` (`FLOP_MAX_RECLAIM_FEE`) and `est_fee < 25%` of recovered escrow (`FLOP_MAX_RECLAIM_FEE_RATIO`), filtering dust (`< 0.05 FLOP`) and re-checking the `1.50 FLOP` reserve across batches.
+
 ## v0.7.0 - 2026-12-18
 
 ### Added
